@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sports Talent ID - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase App & Services -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div class="logo">FIT<span class="highlight">FLIX</span></div>
+            <span id="nav-username" style="font-weight: bold; color: var(--primary);"></span>
+        </div>
+        <div class="user-info" style="gap: 15px; position: relative;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <input type="text" id="search-input" placeholder="Search athletes..."
+                    style="padding: 0.3rem 0.8rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; width: 150px; font-size: 0.8rem;">
+                <button id="search-btn" class="primary-btn"
+                    style="padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; width: auto;">Search</button>
+            </div>
+
+            <div id="search-results"
+                style="position: absolute; top: 100%; right: 90px; margin-top: 10px; background: #1a1a2e; z-index: 10; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 300px; display: none; padding: 1rem; border: 1px solid rgba(255,255,255,0.1); text-align: left;">
+            </div>
+
+            <span id="user-email" style="display: none;"></span>
+            <button onclick="window.location.href='profile.html'" class="primary-btn"
+                style="padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.8rem;">Profile</button>
+            <button id="logout-btn" class="secondary-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <!-- User Profile Summary Section -->
+        <div id="profile-section" class="card" style="margin-bottom: 2rem; display: none;">
+            <h2 id="profile-greeting">Loading Profile...</h2>
+            <div class="stats-grid" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <div class="stat-box"
+                    style="flex: 1; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <h4>Total Sessions</h4>
+                    <p id="stat-total-sessions" style="font-size: 1.5rem; color: var(--primary);">0</p>
+                </div>
+                <div class="stat-box"
+                    style="flex: 1; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <h4>Personal Best</h4>
+                    <p id="stat-high-score" style="font-size: 1.5rem; color: var(--primary);">0</p>
+                </div>
+                <div class="stat-box"
+                    style="flex: 1; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <h4>Last Activity</h4>
+                    <p id="stat-last-activity"
+                        style="font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-light);">None</p>
+                    <button id="resume-btn" class="secondary-btn hidden" style="width: 100%; font-size: 0.8rem;">Resume
+                        Tracker</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <h2>Select an Activity</h2>
+            <p class="subtitle">Which activity would you like to perform?</p>
+        </div>
+
+        <div class="activity-grid">
+            <!-- Push-up -->
+            <div class="card activity-card" onclick="window.location.href='app.html?activity=pushups'">
+                <h3>Push-Up Test</h3>
+                <p>Standard chest and arm strength tracking.</p>
+            </div>
+            <!-- Squats -->
+            <div class="card activity-card" onclick="window.location.href='app.html?activity=squats'">
+                <h3>Squats Tracking</h3>
+                <p>Lower body strength and form tracking.</p>
+            </div>
+            <!-- Palm -->
+            <div class="card activity-card" onclick="window.location.href='app.html?activity=palm'">
+                <h3>Palm Tracking</h3>
+                <p>Hand coordination and response speed test.</p>
+            </div>
+            <!-- Head nod -->
+            <div class="card activity-card" onclick="window.location.href='app.html?activity=headnod'">
+                <h3>Head Nod Counter</h3>
+                <p>Neck mobility and response test.</p>
+            </div>
+            <!-- Bicep Curls -->
+            <div class="card activity-card" onclick="window.location.href='app.html?activity=bicepcurls'">
+                <h3>Bicep Curls</h3>
+                <p>Arm tracking for perfect curl form.</p>
+            </div>
+            <!-- Lunges -->
+            <div class="card activity-card" onclick="window.location.href='app.html?activity=lunges'">
+                <h3>Lunges Tracking</h3>
+                <p>Track your leg power and stability.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Activity Reminders / To-Do List -->
+    <div class="card" style="margin-top: 3rem; margin-bottom: 2rem;">
+        <h2 style="text-align: center;">Activity Reminders</h2>
+        <p class="subtitle" style="text-align: center; margin-bottom: 1.5rem;">Plan your workouts and stay on track.</p>
+
+        <div style="max-width: 600px; margin: 0 auto;">
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                <input type="text" id="todo-input" placeholder="E.g., 50 Push-ups at 6 PM..."
+                    style="flex: 1; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; font-size: 1rem; outline: none;">
+                <button id="add-todo-btn" class="primary-btn" style="width: auto; padding: 0 1.5rem;">Add</button>
+            </div>
+            <ul id="todo-list" style="list-style: none; padding: 0; margin: 0;">
+                <!-- Todos will be injected here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Activity Distribution Chart Section -->
+    <div class="card" style="margin-top: 3rem; text-align: center; margin-bottom: 2rem;">
+        <h2>Activity Distribution</h2>
+        <p class="subtitle" style="margin-bottom: 1.5rem;">A breakdown of your fitness sessions.</p>
+        <div style="max-width: 400px; margin: 0 auto; position: relative;">
+            <canvas id="activityPatternChart"></canvas>
+            <p id="no-chart-data-msg" style="display: none; color: var(--text-light); margin-top: 1rem;">No activities
+                recorded yet.</p>
+        </div>
+    </div>
+
+    <!-- Contact Us & Feedback Section -->
+    <div class="card" style="margin-top: 3rem; text-align: center; margin-bottom: 2rem;">
+        <h2>Contact Us</h2>
+        <p class="subtitle" style="margin-bottom: 1rem;">Have questions or feedback? We'd love to hear from you!</p>
+
+        <div style="margin-bottom: 2rem;">
+            <p style="font-size: 1.1rem; color: var(--text-light);">
+            <div>Sub-ordinator: <strong style="color: white;">T.Vivek, Geetesh</strong></div>
+            📞 <strong>Phone:</strong> <a href="tel:7981052823"
+                style="color: var(--primary); text-decoration: none;">7981052823</a>
+            </p>
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin-bottom: 2rem;">
+
+        <h3>Send us detailed feedback 💌</h3>
+        <div id="feedback-form" style="max-width: 500px; margin: 1.5rem auto 0 auto; text-align: left;">
+            <textarea id="feedback-input" rows="4"
+                placeholder="Describe your issue, feature request, or general feedback..."
+                style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; resize: vertical; margin-bottom: 1rem; font-family: inherit;"></textarea>
+            <button id="submit-feedback-btn" class="primary-btn" style="width: 100%;">Submit Feedback</button>
+            <p id="feedback-msg" style="margin-top: 1rem; font-size: 0.9rem; text-align: center;"></p>
+        </div>
+    </div>
+
+    <!-- Credits -->
+    <div
+        style="position: fixed; bottom: 15px; right: 20px; text-align: right; font-size: 0.85rem; color: var(--text-light); background: rgba(0, 0, 0, 0.6); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); z-index: 100; backdrop-filter: blur(5px);">
+        <div style="margin-bottom: 4px;">made by: <strong style="color: white;">Suraj Vishwakarma</strong></div>
+        <div>hosted by: <strong style="color: white;">Sai Vivek</strong></div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

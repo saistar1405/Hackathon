@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sports Talent ID - Push-Up Test</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MediaPipe dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+
+    <!-- Firebase App & Services -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">FIT<span class="highlight">FLEX</span></div>
+        <button onclick="window.location.href='dashboard.html'" class="secondary-btn"
+            style="margin-right:auto; margin-left: 20px; font-size: 0.8rem; padding: 0.2rem 1rem;">Back to
+            Dashboard</button>
+        <div class="user-info">
+            <span id="user-email"></span>
+            <button id="logout-btn" class="secondary-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="app-container">
+
+        <!-- Left panel (Video & AI) -->
+        <div class="camera-panel card">
+            <h2 id="activity-title">Loading Activity...</h2>
+            <div id="warning-message" class="warning hidden"></div>
+
+            <div class="video-container">
+                <!-- Hidden video element -->
+                <video class="input_video" autoplay playsinline
+                    style="position: absolute; opacity: 0; pointer-events: none; width: 10px; height: 10px;"></video>
+                <!-- Canvas to draw pose -->
+                <canvas class="output_canvas" width="640" height="480"></canvas>
+            </div>
+
+            <div class="controls">
+                <button id="start-btn" class="primary-btn">Start Test</button>
+                <button id="stop-btn" class="danger-btn hidden">Stop & Submit</button>
+                <button id="reset-btn" class="secondary-btn">Reset</button>
+            </div>
+        </div>
+
+        <!-- Right panel (Stats & Leaderboard) -->
+        <div class="stats-panel">
+
+            <!-- Break Reminder -->
+            <div class="card stats-card" style="margin-bottom: 1rem; padding: 1.2rem; text-align: center;">
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem; text-align: left;">Break Timer</h3>
+
+                <!-- Circular Timer -->
+                <div style="position: relative; width: 100px; height: 100px; margin: 0 auto 1.5rem auto;">
+                    <svg viewBox="0 0 100 100" style="transform: rotate(-90deg); width: 100%; height: 100%;">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8">
+                        </circle>
+                        <circle id="timer-circle" cx="50" cy="50" r="45" fill="none" stroke="var(--primary)"
+                            stroke-width="8" stroke-dasharray="283" stroke-dashoffset="0"
+                            style="transition: stroke-dashoffset 1s linear; stroke-linecap: round;"></circle>
+                    </svg>
+                    <div id="timer-display"
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; color: white;">
+                        00:00
+                    </div>
+                </div>
+
+                <select id="break-interval"
+                    style="width: 100%; padding: 0.5rem; border-radius: 8px; background: #000; color: white; border: 1px solid rgba(255,255,255,0.2); outline: none;">
+                    <option value="0">Disabled</option>
+                    <option value="10">Every 10 Minutes</option>
+                    <option value="15">Every 15 Minutes</option>
+                    <option value="20">Every 20 Minutes</option>
+                    <option value="25">Every 25 Minutes</option>
+                    <option value="30">Every 30 Minutes</option>
+                    <option value="35">Every 35 Minutes</option>
+                    <option value="40">Every 40 Minutes</option>
+                </select>
+            </div>
+
+            <!-- Live Stats -->
+            <div class="card stats-card">
+                <h3>Live Stats</h3>
+                <div class="stat-box">
+                    <span class="label">Reps</span>
+                    <span class="value highlight" id="rep-count">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Phase</span>
+                    <span class="value" id="current-phase">UP</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Badge</span>
+                    <span class="value" id="current-badge">-</span>
+                </div>
+                <div class="stat-box" id="angle-box" style="display: none;">
+                    <span class="label" id="angle-label">Angle</span>
+                    <span class="value" id="current-angle">-</span>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card leaderboard-card">
+                <h3>Leaderboard</h3>
+                <ul id="leaderboard-list">
+                    <!-- Dynamically populated -->
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

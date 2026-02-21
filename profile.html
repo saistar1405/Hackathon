@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sports Talent ID - Profile</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase App & Services -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div class="logo">FIT<span class="highlight">FLIX</span></div>
+            <span id="nav-username" style="font-weight: bold; color: var(--primary);"></span>
+        </div>
+        <div class="user-info" style="gap: 15px; position: relative;">
+            <span id="user-email" style="display: none;"></span>
+            <button onclick="window.location.href='dashboard.html'" class="secondary-btn"
+                style="padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.8rem;">Dashboard</button>
+            <button id="logout-btn" class="secondary-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <!-- User Information -->
+        <div id="profile-info-section" class="card" style="margin-bottom: 2rem; text-align: center;">
+            <h2 id="profile-greeting">Loading Profile...</h2>
+            <p id="profile-joined" class="subtitle" style="margin-top: 0.5rem;"></p>
+        </div>
+
+        <!-- Uploaded Videos Section -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <h2>Your Uploaded Videos</h2>
+            <p class="subtitle" style="margin-bottom: 1.5rem;">Review your past game footage and forms.</p>
+
+            <div id="video-gallery"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                <p id="no-videos-msg" style="color: var(--text-light); font-style: italic;">No videos uploaded yet.</p>
+                <!-- Dynamically populated video items -->
+            </div>
+        </div>
+
+        <!-- Upload Video Section -->
+        <div class="card" style="margin-bottom: 2rem; text-align: center;">
+            <h2>Upload a Video</h2>
+            <p class="subtitle" style="margin-bottom: 1.5rem;">Upload new game footage or exercises directly to your
+                profile.</p>
+
+            <div
+                style="max-width: 400px; margin: 0 auto; background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.2);">
+                <input type="file" id="video-input" accept="video/*" style="display: none;">
+                <label for="video-input" class="secondary-btn" id="file-label"
+                    style="display: inline-block; cursor: pointer; margin-bottom: 1rem;">Choose Video File</label>
+                <div id="file-name-display"
+                    style="margin-bottom: 1.5rem; color: var(--text-light); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    No file chosen</div>
+
+                <button id="upload-video-btn" class="primary-btn" style="width: 100%; display: none;">Upload
+                    Video</button>
+                <div id="upload-progress-container" style="display: none; margin-top: 1rem;">
+                    <progress id="upload-progress" value="0" max="100" style="width: 100%;"></progress>
+                    <p id="upload-status" style="font-size: 0.8rem; color: var(--primary); margin-top: 0.5rem;">0%</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Contact Us & Feedback Section (Duplicated from dashboard for consistency) -->
+    <div class="card" style="margin-top: 3rem; text-align: center; margin-bottom: 2rem;">
+        <h2>Contact Us</h2>
+        <p class="subtitle" style="margin-bottom: 1rem;">Have questions or feedback? We'd love to hear from you!</p>
+
+        <div style="margin-bottom: 2rem;">
+            <p style="font-size: 1.1rem; color: var(--text-light);">
+                📞 <strong>Phone:</strong> <a href="tel:7981052823"
+                    style="color: var(--primary); text-decoration: none;">7981052823</a>
+            </p>
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin-bottom: 2rem;">
+
+        <h3>Send us detailed feedback 💌</h3>
+        <div id="feedback-form" style="max-width: 500px; margin: 1.5rem auto 0 auto; text-align: left;">
+            <textarea id="feedback-input" rows="4"
+                placeholder="Describe your issue, feature request, or general feedback..."
+                style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; resize: vertical; margin-bottom: 1rem; font-family: inherit;"></textarea>
+            <button id="submit-feedback-btn" class="primary-btn" style="width: 100%;">Submit Feedback</button>
+            <p id="feedback-msg" style="margin-top: 1rem; font-size: 0.9rem; text-align: center;"></p>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="profile.js"></script>
+</body>
+
+</html>
